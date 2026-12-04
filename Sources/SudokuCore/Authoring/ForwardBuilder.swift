@@ -192,7 +192,8 @@ public struct ForwardBuilder: Sendable {
                 solvedSquares: Self.filled(after) - filledBefore - 1,
                 forcedPlanSquares: open.count - 1 - stillOpen.count,
                 exposure: stillOpen.filter { square in
-                    footprint.contains(square) || square.allNeighbours.contains(where: footprint.contains)
+                    footprint.contains(square)
+                        || LookupTables.cellNeighbours[square.row][square.column].contains(where: footprint.contains)
                 }.count,
                 matchesWitness: solution?[position.row][position.column] == value,
                 state: after,

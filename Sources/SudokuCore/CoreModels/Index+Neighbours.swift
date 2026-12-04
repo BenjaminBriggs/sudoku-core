@@ -14,6 +14,8 @@ extension Puzzle {
 }
 
 extension Puzzle.Index {
+    /// The up to four squares touching this one's sides: right, left, above and below. Not its
+    /// sudoku peers, the 20 squares sharing its row, column or box.
     public var allNeighbours: [Puzzle.Index] {
         [
             neighbour(in: .right),

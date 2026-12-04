@@ -238,3 +238,34 @@ extension ForwardBuilderTests {
         #expect(options.isEmpty)
     }
 }
+
+// MARK: - Exposure
+
+extension ForwardBuilderTests {
+    /// The squares sharing a row, column or box with `square`.
+    private func sees(_ square: Puzzle.Index, _ other: Puzzle.Index) -> Bool {
+        square != other
+            && (square.row == other.row || square.column == other.column
+                || (square.row / 3 == other.row / 3 && square.column / 3 == other.column / 3))
+    }
+
+    @Test func exposureCountsPlanSquaresThatSeeTheStepsAnywhereInTheirUnits() async {
+        // Half the clues in: the options left include technique steps.
+        let builder = make(plan: plan, clues: clues(orderedPlan.prefix(orderedPlan.count / 2)))
+        let open = Set(builder.openSquares)
+        var countsAPeerBeyondTheNextSquare = false
+        for option in await builder.options() where option.technique != nil {
+            let footprint = ForwardBuilder.footprint(of: option.steps.filter { $0.technique.isSingle == false })
+            let stillOpen = open.subtracting([option.position]).filter { option.state.grid[$0.row][$0.column] == 0 }
+            let seeing = stillOpen.filter { square in
+                footprint.contains(square) || footprint.contains { sees(square, $0) }
+            }
+            let adjacent = stillOpen.filter { square in
+                footprint.contains(square) || square.allNeighbours.contains(where: footprint.contains)
+            }
+            #expect(option.exposure == seeing.count)
+            if seeing.count > adjacent.count { countsAPeerBeyondTheNextSquare = true }
+        }
+        #expect(countsAPeerBeyondTheNextSquare, "the fixture should tell a peer from an adjacent square")
+    }
+}

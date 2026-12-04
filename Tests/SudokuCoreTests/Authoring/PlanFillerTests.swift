@@ -221,3 +221,40 @@ extension PlanFillerTests {
         #expect(near.differing.isEmpty)
     }
 }
+
+// MARK: - Starting near
+
+extension PlanFillerTests {
+    @Test func aWalkFromANearbyFillDropsOnlyItsDigitsThatClashWithANewClue() throws {
+        // A new clue whose digit the nearby fill already has elsewhere in that clue's row,
+        // column or box, but not in a square next to it.
+        let ordered = plan.sorted { ($0.row, $0.column) < ($1.row, $1.column) }
+        var found: (square: Puzzle.Index, digit: Int, clashes: [Puzzle.Index])?
+        search: for square in ordered {
+            for digit in 1...9 where digit != puzzle[square.row][square.column] {
+                let clashes = ordered.filter { other in
+                    other != square && puzzle[other.row][other.column] == digit
+                        && (other.row == square.row || other.column == square.column
+                            || (other.row / 3 == square.row / 3 && other.column / 3 == square.column / 3))
+                }
+                if clashes.isEmpty == false, clashes.allSatisfy({ square.allNeighbours.contains($0) == false }) {
+                    found = (square, digit, clashes)
+                    break search
+                }
+            }
+        }
+        let (square, digit, clashes) = try #require(found)
+        var clues = Solution.empty()
+        clues[square.row][square.column] = digit
+        let request = PlanFiller.Request(plan: plan, clues: clues)
+        var generator = SearchRandom(seed: 1)
+
+        // No moves: the walk's first grid is what it started from.
+        let start = try #require(PlanFiller.walk(request, using: &generator, maxMoves: 0, deadline: nil, near: puzzle).nearest)
+
+        for other in ordered where other != square && clashes.contains(other) == false {
+            #expect(start[other.row][other.column] == puzzle[other.row][other.column], "kept \(other)")
+        }
+        #expect(start[square.row][square.column] == digit)
+    }
+}

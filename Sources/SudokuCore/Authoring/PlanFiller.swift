@@ -276,8 +276,9 @@ public enum PlanFiller {
     /// Moves without the count falling before the walk starts again from new digits.
     static let staleLimit = 400
 
+    /// Each square's 20 peers: the squares sharing its row, column or box.
     static let peers: [[Int]] = (0..<81).map { cell in
-        Puzzle.Index(row: cell / 9, column: cell % 9).allNeighbours.map { $0.row * 9 + $0.column }
+        LookupTables.cellNeighbours[cell / 9][cell % 9].map { $0.row * 9 + $0.column }.sorted()
     }
 
     static func grid(_ cells: [Int]) -> [[Int]] {
