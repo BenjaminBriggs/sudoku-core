@@ -14,7 +14,7 @@ Single library product `SudokuCore`, one test target, one benchmark executable.
 | `SudokuCoreTests` | Swift Testing suites (26 files) with JSON fixtures |
 | `SudokuCoreBenchmarks` | package-benchmark executable (7 files) |
 
-Dependencies: `swift-collections` (1.1+), `swift-numerics` (1.0+), `swift-algorithms` (1.2+), `package-benchmark` (1.29+, benchmark target only).
+Dependencies: `package-benchmark` (1.29+, benchmark target only); the library itself has none.
 
 ### Source Layout (`Sources/SudokuCore/`)
 
@@ -38,7 +38,7 @@ Dependencies: `swift-collections` (1.1+), `swift-numerics` (1.0+), `swift-algori
 
 ### Board (the only class)
 
-`Board` is `@Observable @MainActor` — the mutable gameplay state for SwiftUI. Holds 81 `Board.Cell` structs in a flat row-major array, plus derived state: `completedRows/Columns/Houses/Numbers`, `isSolved`, `isSolvable`, statistics (`incorrectMoves`, `hintsUsed`, `noteUpdates`), `undoStack`, and `autoPencilMode`.
+`Board` is `@Observable @MainActor` — the mutable gameplay state for SwiftUI. Holds 81 `Board.Cell` structs in a flat row-major array, plus derived state: `completedRows/Columns/Houses/Numbers`, `isSolved`, `isSolvable`, statistics (`incorrectMoves`, `hintsUsed`, `noteUpdates`), and `undoStack`.
 
 `Board.Cell` (struct) carries `position`, `isGiven`, `value`, `simplePencilMarks`, `advancedPencilMarks`, `ruledOutCandidates`, `validOptions`, `correctAnswer`, and `background` (`CellBackground`: clear/candidate/highlight/conflict/selected). `allowedValues` = `validOptions − ruledOutCandidates`.
 

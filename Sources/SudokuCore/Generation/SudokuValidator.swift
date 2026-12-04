@@ -137,52 +137,6 @@ extension Validator {
         return true
     }
 
-    private static func hasDuplicateInRow(_ row: Int, grid: [[Int]]) -> Bool {
-        var seen = 0
-        for col in 0..<9 {
-            let val = grid[row][col]
-            if val != 0 {
-                let bit = 1 << (val - 1)
-                if (seen & bit) != 0 {
-                    return true
-                }
-                seen |= bit
-            }
-        }
-        return false
-    }
-
-    private static func hasDuplicateInColumn(_ col: Int, grid: [[Int]]) -> Bool {
-        var seen = 0
-        for row in 0..<9 {
-            let val = grid[row][col]
-            if val != 0 {
-                let bit = 1 << (val - 1)
-                if (seen & bit) != 0 {
-                    return true
-                }
-                seen |= bit
-            }
-        }
-        return false
-    }
-
-    private static func hasDuplicateInHouse(houseRow: Int, houseCol: Int, grid: [[Int]]) -> Bool {
-        var seen = 0
-        for r in houseRow..<(houseRow + 3) {
-            for c in houseCol..<(houseCol + 3) {
-                let val = grid[r][c]
-                if val != 0 {
-                    let bit = 1 << (val - 1)
-                    if (seen & bit) != 0 {
-                        return true
-                    }
-                    seen |= bit
-                }
-            }
-        }
-        return false
-    }
 }
 
 extension Validator {

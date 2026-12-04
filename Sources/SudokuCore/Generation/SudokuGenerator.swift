@@ -137,31 +137,6 @@ public enum SudokuGenerator {
         return puzzle
     }
 
-    /// Removes one more orbit of givens from `puzzle`, keeping it unique.
-    ///
-    /// Used to push a symmetric puzzle harder after rating it.
-    /// - Returns: The puzzle with one orbit removed, or `nil` when no orbit can go.
-    public static func removingOrbit(
-        from puzzle: [[Int]],
-        symmetry: Symmetry,
-        uniqueCheck: (_ puzzle: [[Int]]) -> Bool = Validator.hasUniqueSolution
-    ) -> [[Int]]? {
-        var candidate = puzzle
-        for orbit in symmetry.orbits.shuffled() {
-            guard orbit.allSatisfy({ puzzle[$0.row][$0.column] != 0 }) else { continue }
-            for cell in orbit {
-                candidate[cell.row][cell.column] = 0
-            }
-            if uniqueCheck(candidate) {
-                return candidate
-            }
-            for cell in orbit {
-                candidate[cell.row][cell.column] = puzzle[cell.row][cell.column]
-            }
-        }
-        return nil
-    }
-
     /// Removes whole orbits so the clue layout keeps `symmetry`.
     ///
     /// Each orbit is checked on its own rather than batched: orbits are already 2–4 cells,

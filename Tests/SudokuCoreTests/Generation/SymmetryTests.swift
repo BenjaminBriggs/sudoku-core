@@ -160,19 +160,6 @@ struct SymmetryTests {
         #expect(Symmetry.rotational90.isSatisfied(by: puzzle))
     }
 
-    @Test("Removing an orbit keeps uniqueness and symmetry")
-    func removingOrbit() async {
-        let solution = SolutionGenerator.generateRandomSolution()
-        let puzzle = await SudokuGenerator.createPuzzle(
-            from: solution, targetEmpty: 30, symmetry: .rotational180)
-        let harder = try! #require(SudokuGenerator.removingOrbit(from: puzzle, symmetry: .rotational180))
-        let before = puzzle.flatMap { $0 }.filter { $0 == 0 }.count
-        let after = harder.flatMap { $0 }.filter { $0 == 0 }.count
-        #expect(after > before)
-        #expect(Validator.hasUniqueSolution(harder))
-        #expect(Symmetry.rotational180.isSatisfied(by: harder))
-    }
-
     @Test("createPuzzleWithDifficulty honours symmetry", arguments: [Symmetry.rotational180, .rotational90])
     func puzzleCreatorSymmetry(_ symmetry: Symmetry) async throws {
         let puzzle = try await PuzzleCreator.createPuzzleWithDifficulty(

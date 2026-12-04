@@ -101,12 +101,12 @@ board.ruleIn(positions: [position], as: 4)   // Only lifts the rule-out; pencil 
 
 Each is one undo step. The `.validation` hint rules a cell's answer back in when it has been ruled out (see <doc:HintSystem>).
 
-### Auto Pencil Mode
+### Filling Pencil Marks
 
-Enable automatic pencil mark maintenance:
+Fill every empty cell's pencil marks with its valid options:
 
 ```swift
-board.autoPencilMode = true  // Automatically updates all pencil marks
+board.updatePencilMarks()  // Each empty cell's marks become its valid options
 ```
 
 ## Cell Highlighting

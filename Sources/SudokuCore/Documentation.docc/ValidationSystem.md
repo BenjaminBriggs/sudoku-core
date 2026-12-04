@@ -301,12 +301,12 @@ func generateQualityPuzzle() async -> Puzzle? {
 }
 ```
 
-## Auto-Pencil Mark Validation
+## Filled Pencil Marks
 
-When auto-pencil mode is enabled, marks are based on valid options:
+Filled pencil marks are based on valid options:
 
 ```swift
-board.autoPencilMode = true
+board.updatePencilMarks()
 
 // Pencil marks now automatically reflect validOptions
 for cell in board.cells where cell.value == nil {

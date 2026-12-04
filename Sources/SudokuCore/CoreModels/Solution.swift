@@ -9,15 +9,6 @@ public typealias Solution = [[Int]]
 public typealias PencilMarks = [[Set<Int>]]
 
 extension Solution {
-    public static func randomNotValid() -> Solution {
-        var solution = Solution.empty()
-        for row in 0..<9 {
-            for col in 0..<9 {
-                solution[row][col] = Int.random(in: 1...9)
-            }
-        }
-        return solution
-    }
 
     public static func empty() -> Solution {
         return Solution(
