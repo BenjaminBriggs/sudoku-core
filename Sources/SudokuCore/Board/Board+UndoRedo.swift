@@ -15,7 +15,16 @@ private let logger = Logger(subsystem: "SudokuCore", category: "Board.UndoRedo")
 
 extension Board {
 
+    /// Takes back the last change.
+    ///
+    /// A step that matches the board as it is, such as the one ``makeCheckpoint()`` records or
+    /// a ``saveState()`` before an edit that changed nothing, takes nothing back, so it is
+    /// dropped and the step before it is undone instead: an undo always changes the board while
+    /// there is anything to undo.
     public func undo() {
+        while let last = undoStack.last, last.cells == cells {
+            undoStack.removeLast()
+        }
         guard let lastState = self.undoStack.popLast()
         else { return }
 
