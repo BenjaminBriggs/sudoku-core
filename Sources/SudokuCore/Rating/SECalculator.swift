@@ -23,6 +23,9 @@ public enum SECalculator {
     }
 
     /// Compute SE rating from a precomputed solve path.
+    ///
+    /// A path that stalls before the puzzle is solved leaves the rest to guessing, so it rates
+    /// at least ``TechniqueInfo/unknown``'s step value, as harder than anything it managed.
     public static func compute(from path: SolvePathEmitter.SolvePath) -> SEResult {
         var maxValue: Double = 0
         var maxIndex: Int = -1
@@ -38,9 +41,18 @@ public enum SECalculator {
             }
         }
 
-        let hardestName = path.steps.indices.contains(maxIndex)
+        var hardestName = path.steps.indices.contains(maxIndex)
             ? TechniqueMapping.seId(for: path.steps[maxIndex].technique)
             : "None"
+        if path.solved == false {
+            let guessingName = TechniqueMapping.seId(for: .unknown)
+            summary[guessingName, default: 0] += 1
+            if let guessing = TechniqueInfo.unknown.seStepValue, guessing > maxValue {
+                maxValue = guessing
+                maxIndex = -1
+                hardestName = guessingName
+            }
+        }
 
         return SEResult(
             rating: (maxValue * 10).rounded() / 10.0, // one decimal place

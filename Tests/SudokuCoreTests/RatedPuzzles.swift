@@ -111,13 +111,14 @@ enum RatedPuzzles {
     )
 
     /// Hard: Requires Pointing/Claiming
-    /// Actual: SE 2.6, score 730 (difficulty 360, tedium 370); the hint finder stalls
+    /// Actual: SE 8.0, score 730 (difficulty 360, tedium 370); the hint finder stalls after
+    /// Pointing (SE 2.6), so the rest is guessing, which rates SE 8.0
     static let hardXWing = RatedPuzzle(
         name: "Hard - Pointing",
         string: "000000680000073009008050030070000102050807000600400500007000800100020003040006000",
-        expectedSE: 2.6,
+        expectedSE: 8.0,
         expectedScore: 730,
-        hardestTechnique: "Pointing",
+        hardestTechnique: "Unknown",
         seRatingTolerance: 0.5,
         scoreTolerance: 150
     )
@@ -135,28 +136,30 @@ enum RatedPuzzles {
     )
 
     /// Hard: Requires subsets
-    /// Actual: SE 3.4, score 1660 (difficulty 1340, tedium 320); the hint finder stalls
+    /// Actual: SE 8.0, score 1660 (difficulty 1340, tedium 320); the hint finder stalls after a
+    /// Hidden Quad (SE 3.4), so the rest is guessing, which rates SE 8.0
     static let hardXYWing = RatedPuzzle(
         name: "Hard - Hidden Quad",
         string: "000080000270000054008000300050700100100000009007006020006000800430000071000090000",
-        expectedSE: 3.4,
+        expectedSE: 8.0,
         expectedScore: 1660,
-        hardestTechnique: "Hidden Quad",
+        hardestTechnique: "Unknown",
         seRatingTolerance: 0.8,
         scoreTolerance: 200
     )
 
     /// Very Hard: Requires a single-digit pattern
-    /// Actual: SE 4.0, score 178 (few steps, so a low cumulative score despite the kite); the
-    /// hint finder stalls after the Two-String Kite, so the calculator rates it Grandmaster. The kite
+    /// Actual: SE 8.0, score 178 (few steps, so a low cumulative score despite the kite); the
+    /// hint finder stalls after the Two-String Kite (SE 4.0), so the calculator rates it
+    /// Grandmaster and the rest is guessing, SE 8.0. The kite
     /// crosses off the note a sashimi Finned X-Wing used to (SE 4.2, score 158), and is tried
     /// before the finned fish since the solve order follows what players are taught.
     static let veryHardXYZWing = RatedPuzzle(
         name: "Very Hard - Two-String Kite",
         string: "000700000100000000000036009007500800000000000006003900900620000000000003000009000",
-        expectedSE: 4.0,
+        expectedSE: 8.0,
         expectedScore: 178,
-        hardestTechnique: "Two-String Kite",
+        hardestTechnique: "Unknown",
         seRatingTolerance: 0.8,
         scoreTolerance: 50
     )
