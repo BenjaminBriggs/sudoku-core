@@ -265,59 +265,18 @@ struct BitsetSearch {
             ranOut = true
             return
         }
-        // Candidates for every cell, 0 for a filled one. An empty cell with none is a dead end.
-        var candidates = [Int](repeating: 0, count: 81)
-        var bestCell = -1
-        var bestCount = 10
-        for row in 0..<9 {
-            for column in 0..<9 where grid[row][column] == 0 {
-                let used = rows[row] | columns[column] | boxes[(row / 3) * 3 + column / 3]
-                let cellCandidates = ~used & 0b1_1111_1111
-                let count = cellCandidates.nonzeroBitCount
-                if count == 0 { return }
-                candidates[row * 9 + column] = cellCandidates
-                if count < bestCount {
-                    bestCell = row * 9 + column
-                    bestCount = count
-                }
-            }
-        }
-
-        guard bestCell >= 0 else {
+        let branchCell: Int
+        let branchDigits: Int
+        switch nextBranch() {
+        case .deadEnd:
+            return
+        case .solved:
             count += 1
             if keepsSolutions { found.append(grid) }
             return
-        }
-
-        var branchCell = bestCell
-        var branchDigits = candidates[bestCell]
-
-        // A digit with one place left in a row, column or box is forced there, which prunes
-        // far more than branching on the fewest candidates alone. A digit with no place left
-        // is a dead end.
-        if bestCount > 1 {
-            hiddenSingles: for unit in Self.units {
-                var once = 0
-                var twice = 0
-                var placed = 0
-                for cell in unit {
-                    let cellCandidates = candidates[cell]
-                    if cellCandidates == 0 {
-                        placed |= 1 << (grid[cell / 9][cell % 9] - 1)
-                    }
-                    twice |= once & cellCandidates
-                    once |= cellCandidates
-                }
-                if (once | placed) != 0b1_1111_1111 { return }
-                let single = once & ~twice
-                guard single != 0 else { continue }
-                let bit = single & -single
-                for cell in unit where candidates[cell] & bit != 0 {
-                    branchCell = cell
-                    branchDigits = bit
-                    break hiddenSingles
-                }
-            }
+        case .on(let cell, let digits):
+            branchCell = cell
+            branchDigits = digits
         }
 
         let row = branchCell / 9
@@ -360,6 +319,76 @@ struct BitsetSearch {
             boxes[box] &= ~bit
             grid[row][column] = 0
             if count >= limit || ranOut { return }
+        }
+    }
+
+    /// What the search does at a node.
+    private enum Branch {
+        /// An empty cell has no candidate, or a unit has nowhere left for a digit.
+        case deadEnd
+        /// Every cell is filled.
+        case solved
+        /// Try each of `digits` in `cell`.
+        case on(cell: Int, digits: Int)
+    }
+
+    /// The cell to branch on and its digits: the cell with the fewest candidates, or a digit
+    /// with one place left in a unit. The candidates live in a stack buffer, as this runs at
+    /// every node of every search.
+    private func nextBranch() -> Branch {
+        withUnsafeTemporaryAllocation(of: Int.self, capacity: 81) { candidates -> Branch in
+            // Candidates for every cell, 0 for a filled one. An empty cell with none is a dead end.
+            candidates.initialize(repeating: 0)
+            var bestCell = -1
+            var bestCount = 10
+            for row in 0..<9 {
+                for column in 0..<9 where grid[row][column] == 0 {
+                    let used = rows[row] | columns[column] | boxes[(row / 3) * 3 + column / 3]
+                    let cellCandidates = ~used & 0b1_1111_1111
+                    let count = cellCandidates.nonzeroBitCount
+                    if count == 0 { return .deadEnd }
+                    candidates[row * 9 + column] = cellCandidates
+                    if count < bestCount {
+                        bestCell = row * 9 + column
+                        bestCount = count
+                    }
+                }
+            }
+
+            guard bestCell >= 0 else { return .solved }
+
+            var branchCell = bestCell
+            var branchDigits = candidates[bestCell]
+
+            // A digit with one place left in a row, column or box is forced there, which prunes
+            // far more than branching on the fewest candidates alone. A digit with no place left
+            // is a dead end.
+            if bestCount > 1 {
+                hiddenSingles: for unit in Self.units {
+                    var once = 0
+                    var twice = 0
+                    var placed = 0
+                    for cell in unit {
+                        let cellCandidates = candidates[cell]
+                        if cellCandidates == 0 {
+                            placed |= 1 << (grid[cell / 9][cell % 9] - 1)
+                        }
+                        twice |= once & cellCandidates
+                        once |= cellCandidates
+                    }
+                    if (once | placed) != 0b1_1111_1111 { return .deadEnd }
+                    let single = once & ~twice
+                    guard single != 0 else { continue }
+                    let bit = single & -single
+                    for cell in unit where candidates[cell] & bit != 0 {
+                        branchCell = cell
+                        branchDigits = bit
+                        break hiddenSingles
+                    }
+                }
+            }
+
+            return .on(cell: branchCell, digits: branchDigits)
         }
     }
 
