@@ -315,6 +315,55 @@ struct BoardMarkingTests {
         #expect(board.hintsUsed == 1)
     }
 
+    @Test("A validation hint clears the player's wrong digit, not the right one placed after it")
+    @MainActor
+    func testValidationHintKeepsTheCorrectPlacement() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: sampleSolution)
+        // Row 0's 4 belongs at column 2. The player puts it at column 5 first, then at column 2.
+        let wrongCell = Puzzle.Index(row: 0, column: 5)
+        let rightCell = Puzzle.Index(row: 0, column: 2)
+        board.mark(positions: [wrongCell], as: 4)
+        board.mark(positions: [rightCell], as: 4)
+
+        let hint = try! #require(HintFinder.firstHint(in: board.state))
+        board.apply(hint: hint)
+
+        #expect(board.cell(at: wrongCell).value == nil)
+        #expect(board.cell(at: rightCell).value == 4)
+        #expect(HintFinder.findHint(for: .validation, in: board.state) == nil, "one hint mends it")
+        #expect(board.hintsUsed == 1)
+    }
+
+    @Test("A hint that changes nothing records no undo step")
+    @MainActor
+    func testNoOpHintRecordsNoUndoStep() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        board.mark(positions: [Puzzle.Index(row: 0, column: 2)], as: 4)
+        let stepsBefore = board.undoStack.count
+
+        // Clearing a given, with no player cell clashing with it, can't be carried out.
+        board.apply(hint: HintStep(actions: [HintAction(clearPosition: Puzzle.Index(row: 0, column: 0))],
+                                   technique: .validation))
+
+        #expect(board.cell(at: Puzzle.Index(row: 0, column: 0)).value == 5)
+        #expect(board.undoStack.count == stepsBefore)
+        board.undo()
+        #expect(board.cell(at: Puzzle.Index(row: 0, column: 2)).value == nil, "undo takes back the real move")
+    }
+
+    @Test("Starting over a board without a solution keeps it without one, and a clash hint still works")
+    @MainActor
+    func testResetKeepsNoSolution() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        board.resetToInitialState()
+        #expect(board.solution == nil)
+
+        // Row 0 has a given 5 at column 0.
+        board.mark(positions: [Puzzle.Index(row: 0, column: 2)], as: 5)
+        let hint = try! #require(HintFinder.findHint(for: .validation, in: board.state))
+        #expect(hint.actions.isEmpty == false)
+    }
+
     @Test("apply(hint:) pencils in a candidate")
     @MainActor
     func testApplyHintPencilsIn() {

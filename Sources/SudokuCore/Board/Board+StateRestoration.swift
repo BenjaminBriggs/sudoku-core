@@ -13,7 +13,8 @@ public struct BoardRestoration: Sendable {
     public var backgroundColors: [[Int]]
     public var ruledOutCandidates: [[Set<Int>]]
     public var undoStack: [Board.UndoStep]
-    public var solution: [[Int]]
+    /// The solution the board checks against, or `nil` for a board without one.
+    public var solution: [[Int]]?
     public var hintsUsed: Int
     public var incorrectMoves: Int
     public var noteUpdates: Int
@@ -26,7 +27,7 @@ public struct BoardRestoration: Sendable {
         backgroundColors: [[Int]],
         ruledOutCandidates: [[Set<Int>]],
         undoStack: [Board.UndoStep],
-        solution: [[Int]],
+        solution: [[Int]]?,
         hintsUsed: Int,
         incorrectMoves: Int,
         noteUpdates: Int = 0,
@@ -121,17 +122,22 @@ extension Board {
 }
 
 extension Board {
+    /// Clears every placement, note and step, keeping the givens and the solution, or the lack
+    /// of one.
     public func resetToInitialState() {
         restore(
-            currentState: .empty(),
-            simplePencilMarks: .empty(),
-            advancedPencilMarks: .empty(),
-            backgroundColors: .empty(),
-            ruledOutCandidates: .empty(),
-            undoStack: [],
-            solution: self.solution ?? [],
-            hintsUsed: 0,
-            incorrectMoves: 0
+            BoardRestoration(
+                currentState: .empty(),
+                simplePencilMarks: .empty(),
+                advancedPencilMarks: .empty(),
+                backgroundColors: .empty(),
+                ruledOutCandidates: .empty(),
+                undoStack: [],
+                solution: self.solution,
+                hintsUsed: 0,
+                incorrectMoves: 0,
+                elapsedTime: 0
+            )
         )
     }
 }

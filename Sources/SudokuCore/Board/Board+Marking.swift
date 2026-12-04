@@ -241,14 +241,17 @@ extension Board {
     /// ruling candidates out or back in, or clearing cells) and updates validation afterward.
     /// The whole hint is one undo step.
     ///
-    /// The ``hintsUsed`` counter is automatically incremented.
+    /// The ``hintsUsed`` counter is automatically incremented. A hint that changes nothing, such
+    /// as one clearing a given, records no undo step.
     ///
     /// - Parameter hint: The hint step containing the actions to apply.
     public func apply(hint: HintStep) {
         hintsUsed += 1
-        saveState()
-        isPerformingAtomicChange = true
-        defer { isPerformingAtomicChange = false }
+        groupingUndo { applyActions(of: hint) }
+        updateCellValidation()
+    }
+
+    private func applyActions(of hint: HintStep) {
         for action in redirectingGivens(in: hint.actions) {
             switch action.action {
             case .clear:
@@ -275,15 +278,14 @@ extension Board {
                 )
             }
         }
-        updateCellValidation()
     }
 
     /// Moves any `.clear` aimed at a given cell onto the player's cell that clashes with it.
     ///
     /// `HintFinder.checkValidity` works from `BoardState`, which carries values but not
-    /// which cells are givens, and it names the *later-scanned* duplicate. When that is a
-    /// given, the action cannot be carried out and the player's own mistake - the only cell
-    /// they can change - is left standing.
+    /// which cells are givens. Without a known solution it names the *later-scanned* duplicate.
+    /// When that is a given, the action cannot be carried out and the player's own mistake -
+    /// the only cell they can change - is left standing.
     private func redirectingGivens(in actions: [HintAction]) -> [HintAction] {
         actions.map { action in
             guard case .clear = action.action else { return action }
