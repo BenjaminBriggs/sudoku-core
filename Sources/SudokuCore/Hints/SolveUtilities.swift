@@ -40,10 +40,14 @@ extension BoardState {
     }
 
     /// Apply a hint's actions to produce the next BoardState, recalculating candidates.
+    ///
+    /// A cleared cell gets every candidate its new options allow, and so do its peers for the
+    /// digit it held: nothing could have ruled that digit out of them while it stood there.
     public func applying(_ hint: HintStep) -> BoardState {
         var newGrid = self.grid
         var newPencilMarks = self.pencilMarks
         var gridChanged = false
+        var clearedDigits: [(position: Puzzle.Index, digit: Int)] = []
 
         for action in hint.actions {
             switch action.action {
@@ -59,8 +63,19 @@ extension BoardState {
             case .pencilIn(_):
                 break
             case .clear:
+                let digit = newGrid[action.position.row][action.position.column]
+                guard digit != 0 else { break }
                 newGrid[action.position.row][action.position.column] = 0
+                // The merge below trims these to the cell's new options.
+                newPencilMarks[action.position.row][action.position.column] = Set(1...9)
+                clearedDigits.append((action.position, digit))
                 gridChanged = true
+            }
+        }
+        for (position, digit) in clearedDigits {
+            for peer in LookupTables.cellNeighbours[position.row][position.column]
+            where newGrid[peer.row][peer.column] == 0 {
+                newPencilMarks[peer.row][peer.column].insert(digit)
             }
         }
 
