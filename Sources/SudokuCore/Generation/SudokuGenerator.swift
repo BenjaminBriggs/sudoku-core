@@ -91,12 +91,20 @@ public enum SudokuGenerator {
                         targetEmpty: targetEmpty
                     )
                 } else {
-                    // Restore only the removals that break uniqueness
-                    while let last = pendingBatch.last {
-                        puzzle[last.index.row][last.index.column] = last.value
-                        pendingBatch.removeLast()
+                    // Put the whole batch back, then take its cells out again one at a time,
+                    // keeping each removal that leaves the puzzle unique. Each cell is tried
+                    // once, so one bad removal mustn't cost the good ones in its batch.
+                    let batch = pendingBatch
+                    for cell in batch {
+                        puzzle[cell.index.row][cell.index.column] = cell.value
+                    }
+                    pendingBatch.removeAll(keepingCapacity: true)
+                    for cell in batch where removedCells.count + pendingBatch.count < targetEmpty {
+                        puzzle[cell.index.row][cell.index.column] = 0
                         if uniqueCheck(puzzle) {
-                            break
+                            pendingBatch.append(cell)
+                        } else {
+                            puzzle[cell.index.row][cell.index.column] = cell.value
                         }
                     }
 
@@ -114,26 +122,7 @@ public enum SudokuGenerator {
             }
         }
 
-        // Handle any remaining pending cells
-        if pendingBatch.isEmpty == false {
-            if uniqueCheck(puzzle) == false {
-                while let last = pendingBatch.last {
-                    puzzle[last.index.row][last.index.column] = last.value
-                    pendingBatch.removeLast()
-                    if uniqueCheck(puzzle) {
-                        break
-                    }
-                }
-            }
-
-            commitPendingBatch(
-                &pendingBatch,
-                into: &removedCells,
-                updating: &puzzle,
-                targetEmpty: targetEmpty
-            )
-        }
-
+        // The last attempt always validates, so no removal is left pending here.
         return puzzle
     }
 

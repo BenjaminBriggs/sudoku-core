@@ -72,4 +72,28 @@ struct SudokuGeneratorTests {
             }
         }
     }
+
+    @Test("A bad removal first in its batch doesn't cost the good ones after it")
+    func testBadRemovalFirstInBatch() async {
+        let order: [Puzzle.Index] = (0..<81).map { Puzzle.Index(row: $0 / 9, column: $0 % 9) }
+        // The first cell can't go; every other removal keeps the puzzle "unique".
+        let failingIndex = order[0]
+        let uniquenessCheck: ([[Int]]) -> Bool = { puzzle in
+            puzzle[failingIndex.row][failingIndex.column] != 0
+        }
+
+        let puzzle = await SudokuGenerator.createPuzzle(
+            from: solvedGrid,
+            targetEmpty: 9,
+            cellsOrder: order,
+            uniqueCheck: uniquenessCheck
+        )
+
+        #expect(puzzle[failingIndex.row][failingIndex.column] == solvedGrid[failingIndex.row][failingIndex.column])
+        // The rest of the first batch, then the next five, in order, up to the target.
+        for index in order[1...9] {
+            #expect(puzzle[index.row][index.column] == 0)
+        }
+        #expect(puzzle.flatMap { $0 }.filter { $0 == 0 }.count == 9)
+    }
 }
