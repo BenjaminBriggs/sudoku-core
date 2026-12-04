@@ -183,6 +183,8 @@ for action in hint.actions {
 
 The `.validation` technique doesn't advance the solve — it finds what's wrong. It checks, in priority order: duplicate digits in a row, then a column, then a box, then (when the board has a solution) any filled cell that disagrees with it, and finally (again only with a solution) the first empty cell whose answer has been ruled out.
 
+A clash makes one hint about the first unit with a repeated digit, and the first digit repeated in it, even when several units clash. When the solution is known and one copy sits where the digit belongs, every other copy is cleared, so the player's correct placement stays whichever came first. Otherwise each copy after the first, in grid order, is cleared. A solution counts as known only when it is a whole grid of digits; a placeholder, such as an all-zero grid, is treated as none.
+
 ```swift
 if let mistake = ValidationTechnique().findHint(in: board.state) {
     // A .clear for each offending cell, or one .ruleIn for a ruled-out answer
@@ -199,7 +201,7 @@ A ruled-out answer matters because every technique reasons from ``BoardState/pen
 
 The hint's reasoning tells the three kinds apart:
 
-- **A clash** records the conflicting cells as a `.constraint` component, the unit as its only unit and, when the solution is known, which of the two duplicates is actually correct as the `.subject`.
+- **A clash** records the conflicting cells as a `.constraint` component, the unit as its only unit and, when the solution is known, the copy that is actually correct as the `.subject`.
 - **A wrong number** has no `.constraint` component. Its `.subject` is the cell, carrying the correct value as the fact's `value`, which is also the focus digit.
 - **A ruled-out answer** has no `.constraint` component either. Its `.subject` is the cell as it is, empty: no `value`, and the candidates it has left, which never include the answer. The focus digit is the answer that was ruled out.
 

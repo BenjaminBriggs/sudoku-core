@@ -322,6 +322,82 @@ struct HintValidationTests {
         #expect(next.pencilMarks[4][4] == state.pencilMarks[4][4])
     }
 
+    // MARK: - Which duplicate is cleared
+
+    /// The cell a conflict hint says holds the digit correctly.
+    private func subjectCell(of hint: HintStep) -> Puzzle.Index? {
+        hint.reasoning.components.first { $0.role == .subject }?.cells.first?.position
+    }
+
+    @Test("With a known solution, the clash clears the wrong digit even when it was placed first")
+    func clashClearsTheWrongDigit() {
+        // Row 0's answer for 5 is column 4. The wrong 5 at column 1 is scanned first.
+        var grid = Solution.empty()
+        grid[0][1] = 5
+        grid[0][4] = 5
+
+        let hint = try! #require(HintFinder.findHint(for: .validation, in: makeState(grid: grid, solution: solutionGrid)))
+
+        #expect(hint.actions == [HintAction(clearPosition: Puzzle.Index(row: 0, column: 1))])
+        #expect(subjectCell(of: hint) == Puzzle.Index(row: 0, column: 4))
+    }
+
+    @Test("With a known solution and no correct copy, the later repeats are cleared")
+    func clashWithNoCorrectCopy() {
+        // Row 0's answer for 5 is column 4; neither 5 is there.
+        var grid = Solution.empty()
+        grid[0][1] = 5
+        grid[0][7] = 5
+
+        let hint = try! #require(HintFinder.findHint(for: .validation, in: makeState(grid: grid, solution: solutionGrid)))
+
+        #expect(hint.actions == [HintAction(clearPosition: Puzzle.Index(row: 0, column: 7))])
+        #expect(subjectCell(of: hint) == nil)
+    }
+
+    @Test("Clashes in several units make one hint about the first, the same every time")
+    func severalClashes() {
+        // A 2 repeated in row 0 and a 5 repeated in row 3: the hint is about row 0's 2 alone.
+        var grid = Solution.empty()
+        grid[0][0] = 2
+        grid[0][5] = 2
+        grid[3][2] = 5
+        grid[3][7] = 5
+        let state = makeState(grid: grid)
+
+        let hint = try! #require(HintFinder.findHint(for: .validation, in: state))
+
+        #expect(hint.actions == [HintAction(clearPosition: Puzzle.Index(row: 0, column: 5))])
+        #expect(hint.reasoning.focusDigits == [2])
+        #expect(hint.reasoning.units == [.row(0)])
+        for _ in 0..<5 {
+            let again = HintFinder.findHint(for: .validation, in: state)
+            #expect(again?.actions == hint.actions)
+            #expect(again?.reasoning == hint.reasoning)
+        }
+    }
+
+    @Test("A digit three times in a unit clears every copy but the first")
+    func threeCopies() {
+        var grid = Solution.empty()
+        grid[0][0] = 4
+        grid[0][3] = 4
+        grid[0][8] = 4
+
+        let hint = try! #require(HintFinder.findHint(for: .validation, in: makeState(grid: grid)))
+
+        #expect(hint.actions == [
+            HintAction(clearPosition: Puzzle.Index(row: 0, column: 3)),
+            HintAction(clearPosition: Puzzle.Index(row: 0, column: 8))
+        ])
+    }
+
+    @Test("A placeholder solution of zeros isn't checked against")
+    func zeroSolutionIsNoSolution() {
+        let state = makeState(grid: validPartialGrid, solution: Solution.empty())
+        #expect(HintFinder.findHint(for: .validation, in: state) == nil)
+    }
+
     @Test("A starting-positions string that isn't 81 characters gives an empty grid")
     func shortStartingPositions() {
         #expect(Solution.cells(from: "123") == Solution.empty())

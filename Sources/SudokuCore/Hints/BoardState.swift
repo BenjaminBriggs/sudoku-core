@@ -36,3 +36,14 @@ public struct BoardState: Sendable, Equatable {
         self.assumesUniqueSolution = assumesUniqueSolution
     }
 }
+
+extension BoardState {
+    /// `solution` when it is a whole grid of digits, and `nil` when there is none or it is a
+    /// placeholder, such as an empty or all-zero grid, that no placement can be checked against.
+    var knownSolution: [[Int]]? {
+        guard let solution, solution.count == 9,
+              solution.allSatisfy({ row in row.count == 9 && row.allSatisfy { (1...9).contains($0) } })
+        else { return nil }
+        return solution
+    }
+}
