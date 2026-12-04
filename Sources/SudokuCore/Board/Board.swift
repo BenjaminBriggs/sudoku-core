@@ -248,30 +248,10 @@ public final class Board {
         for (row, columns) in givenCells.enumerated() {
             for (column, value) in columns.enumerated() {
                 let position = Puzzle.Index(row: row, column: column)
-                let correctValue: Int?
-                if let solution {
-                    correctValue = solution[row][column]
-                } else {
-                    correctValue = nil
-                }
                 if value != 0 {
-                    cells.append(
-                        Board.Cell(
-                            position: position,
-                            value: value,
-                            isGiven: true,
-                            correctAnswer: correctValue
-                        )
-                    )
+                    cells.append(Board.Cell(position: position, value: value, isGiven: true))
                 } else {
-                    cells.append(
-                        Board.Cell(
-                            position: position,
-                            value: nil,
-                            isGiven: false,
-                            correctAnswer: correctValue
-                        )
-                    )
+                    cells.append(Board.Cell(position: position, value: nil, isGiven: false))
                 }
             }
         }
@@ -281,6 +261,7 @@ public final class Board {
             "We should have a board with 81 cells, but we have \(cells.count)"
         )
         self.cells = cells
+        setCorrectAnswers(from: solution)
         hasUniqueSolution = Validator.solutionCount(of: givenCells).isUnique
         updateCellValidation()
     }

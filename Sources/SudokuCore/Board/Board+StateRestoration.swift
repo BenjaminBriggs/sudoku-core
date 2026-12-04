@@ -116,7 +116,21 @@ extension Board {
                 self.cells[position.linerIndex].background = .init(from: value)
             }
         }
+        setCorrectAnswers(from: restoration.solution)
         refreshDerivedState()
+    }
+
+    /// Gives every cell its answer from `solution`, so ``Cell/correctAnswer`` and ``solution``
+    /// agree. A solution that isn't a whole grid of digits, such as an empty or all-zero
+    /// placeholder, gives none.
+    func setCorrectAnswers(from solution: [[Int]]?) {
+        let isWholeGrid = solution.map { grid in
+            grid.count == 9 && grid.allSatisfy { row in row.count == 9 && row.allSatisfy { (1...9).contains($0) } }
+        } ?? false
+        for index in cells.indices {
+            let position = cells[index].position
+            cells[index].correctAnswer = isWholeGrid ? solution?[position.row][position.column] : nil
+        }
     }
 }
 
