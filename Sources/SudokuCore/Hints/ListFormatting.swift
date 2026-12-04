@@ -15,7 +15,7 @@ extension Collection where Element == Int {
 extension Collection where Element == String {
     public func formattedList() -> String {
         let listFormatter = ListFormatter()
-        return listFormatter.string(from: self as! [Any])!
+        return listFormatter.string(from: Array(self))!
     }
 }
 extension Collection where Element == Puzzle.Index {
