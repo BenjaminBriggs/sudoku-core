@@ -169,4 +169,85 @@ struct BoardStateRestorationTests {
         reopened.pencil(positions: [Puzzle.Index(row: 4, column: 1)], as: 2)
         #expect(reopened.undoStack.map(\.changes) == [[], [first], [second], [third], [fourth]])
     }
+
+    // The solution of `sampleGivenCells`.
+    let sampleSolution: [[Int]] = [
+        [5, 3, 4, 6, 7, 8, 9, 1, 2],
+        [6, 7, 2, 1, 9, 5, 3, 4, 8],
+        [1, 9, 8, 3, 4, 2, 5, 6, 7],
+        [8, 5, 9, 7, 6, 1, 4, 2, 3],
+        [4, 2, 6, 8, 5, 3, 7, 9, 1],
+        [7, 1, 3, 9, 2, 4, 8, 5, 6],
+        [9, 6, 1, 5, 3, 7, 2, 8, 4],
+        [2, 8, 7, 4, 1, 9, 6, 3, 5],
+        [3, 4, 5, 2, 8, 6, 1, 7, 9]
+    ]
+
+    @Test("Restoring a solution gives every cell its correct answer from it")
+    @MainActor
+    func testRestoreSetsCorrectAnswers() {
+        // A builder's board: empty, then given its grid and the solution to check against.
+        let board = Board()
+        board.restore(
+            currentState: sampleGivenCells,
+            simplePencilMarks: [],
+            advancedPencilMarks: [],
+            backgroundColors: [],
+            ruledOutCandidates: [],
+            undoStack: [],
+            solution: sampleSolution,
+            hintsUsed: 0,
+            incorrectMoves: 0
+        )
+
+        for cell in board.cells {
+            #expect(cell.correctAnswer == sampleSolution[cell.position.row][cell.position.column])
+        }
+    }
+
+    @Test("Restoring a placeholder solution leaves no correct answers")
+    @MainActor
+    func testRestorePlaceholderSolution() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: sampleSolution)
+        board.restore(
+            currentState: sampleGivenCells,
+            simplePencilMarks: [],
+            advancedPencilMarks: [],
+            backgroundColors: [],
+            ruledOutCandidates: [],
+            undoStack: [],
+            solution: Solution.empty(),
+            hintsUsed: 0,
+            incorrectMoves: 0
+        )
+
+        #expect(board.cells.allSatisfy { $0.correctAnswer == nil })
+    }
+
+    @Test("Restoring a game with the solution it was made with leaves its cells as they were")
+    @MainActor
+    func testRestoreSameSolutionKeepsCells() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: sampleSolution)
+        let before = board.cells
+        board.restore(
+            currentState: sampleGivenCells,
+            simplePencilMarks: [],
+            advancedPencilMarks: [],
+            backgroundColors: [],
+            ruledOutCandidates: [],
+            undoStack: [],
+            solution: sampleSolution,
+            hintsUsed: 0,
+            incorrectMoves: 0
+        )
+
+        #expect(board.cells == before)
+    }
+
+    @Test("A board set up with a placeholder solution has no correct answers")
+    @MainActor
+    func testSetUpPlaceholderSolution() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: Solution.empty())
+        #expect(board.cells.allSatisfy { $0.correctAnswer == nil })
+    }
 }
