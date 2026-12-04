@@ -76,7 +76,7 @@ Puzzles rated before SudokuCore 2.0 hold their own score in `hodokuRating` and h
 
 ### Sudoku Explainer Rating (Peak Difficulty)
 
-The SE rating represents the difficulty of the hardest technique required (not cumulative):
+The SE rating represents the difficulty of the hardest technique required (not cumulative). Where the hint finder stalls and the rest of the puzzle needs guessing, the guessing counts as the hardest step, at SE 8.0 (``TechniqueInfo/unknown``):
 
 ```swift
 if let seRating = puzzle.difficulty.seRating {

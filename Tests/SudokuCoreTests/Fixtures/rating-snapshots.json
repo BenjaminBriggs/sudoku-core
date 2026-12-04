@@ -5,7 +5,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 530,
-    "seRating" : 5.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "hiddenSingle",
@@ -13,7 +13,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 144,
-    "seRating" : 1.5
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -21,7 +21,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 432,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "bug",
@@ -39,7 +39,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 406,
-    "seRating" : 5.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -47,7 +47,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 2116,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "sixYWing",
@@ -55,7 +55,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1146,
-    "seRating" : 5.8
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "hiddenSingle",
@@ -63,7 +63,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 198,
-    "seRating" : 1.5
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "wWing",
@@ -71,7 +71,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 356,
-    "seRating" : 4.4
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -249,7 +249,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 656,
-    "seRating" : 5.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "uniqueRectangleType4",
@@ -277,7 +277,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 960,
-    "seRating" : 5.8
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -285,7 +285,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 572,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "uniqueRectangleType4",
@@ -293,7 +293,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1216,
-    "seRating" : 5.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fourYWing",
@@ -321,7 +321,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 730,
-    "seRating" : 4.8
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "xyWing",
@@ -389,7 +389,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 524,
-    "seRating" : 4
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -397,7 +397,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1332,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "lockedCandidatesPointing",
@@ -405,7 +405,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 430,
-    "seRating" : 2.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "wWing",
@@ -413,7 +413,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1176,
-    "seRating" : 5.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "nakedPair",
@@ -421,7 +421,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 230,
-    "seRating" : 2.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fiveYWing",
@@ -429,7 +429,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1270,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "finnedXWing",
@@ -437,7 +437,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 264,
-    "seRating" : 4.2
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fourYWing",
@@ -445,7 +445,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1482,
-    "seRating" : 5.4
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "nakedPair",
@@ -453,7 +453,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 304,
-    "seRating" : 2.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fourYWing",
@@ -471,7 +471,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1722,
-    "seRating" : 5.6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fourYWing",
@@ -479,7 +479,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1302,
-    "seRating" : 5.4
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "finnedSwordfish",
@@ -487,7 +487,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 708,
-    "seRating" : 4.8
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "fourYWing",
@@ -515,7 +515,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1572,
-    "seRating" : 5.8
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "sevenYWing",
@@ -523,7 +523,7 @@
     "level" : "grandmaster",
     "needsGuessing" : true,
     "score" : 1206,
-    "seRating" : 6
+    "seRating" : 8
   },
   {
     "hardestTechnique" : "skyscraper",

@@ -203,6 +203,16 @@ struct SudokuDifficultyCalculatorTests {
         #expect(result.puzzleDifficulty.hardestTechnique == TechniqueInfo.twoStringKite.id)
     }
 
+    @Test("A stalled solve's SE rating is at least guessing's, not the last step it managed")
+    func testGuessingSERating() throws {
+        let result = try SudokuDifficultyCalculator.calculateDifficulty(for: RatedPuzzles.veryHardXYZWing.grid)
+        #expect(result.needsGuessing)
+        let unknown = try #require(TechniqueInfo.unknown.seStepValue)
+        #expect(try #require(result.seRating) >= unknown)
+        let path = try SudokuDifficultyCalculator.ratedPath(for: RatedPuzzles.veryHardXYZWing.grid)
+        #expect(path.result.seRating == result.seRating)
+    }
+
     @Test("A puzzle is at its hardest step's level, without guessing", arguments: [
         // Corpus puzzles, each solved through the technique named, at the level that technique
         // now gives (TechniqueTests.solveOrder). The comments say where the hardest step itself
