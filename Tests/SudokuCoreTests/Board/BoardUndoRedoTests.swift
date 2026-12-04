@@ -220,4 +220,93 @@ struct BoardUndoRedoTests {
         board.mark(positions: [Puzzle.Index(row: 2, column: 0)], as: 1)
         #expect(board.undoStack.count == 2)
     }
+
+    // MARK: - Checkpoints
+
+    // The solution of `sampleGivenCells`.
+    let sampleSolution: [[Int]] = [
+        [5, 3, 4, 6, 7, 8, 9, 1, 2],
+        [6, 7, 2, 1, 9, 5, 3, 4, 8],
+        [1, 9, 8, 3, 4, 2, 5, 6, 7],
+        [8, 5, 9, 7, 6, 1, 4, 2, 3],
+        [4, 2, 6, 8, 5, 3, 7, 9, 1],
+        [7, 1, 3, 9, 2, 4, 8, 5, 6],
+        [9, 6, 1, 5, 3, 7, 2, 8, 4],
+        [2, 8, 7, 4, 1, 9, 6, 3, 5],
+        [3, 4, 5, 2, 8, 6, 1, 7, 9]
+    ]
+
+    @Test("Undo straight after setting a checkpoint takes back the move before it")
+    @MainActor
+    func testUndoAfterCheckpoint() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        let index = Puzzle.Index(row: 1, column: 2)
+        board.mark(positions: [index], as: 2)
+        _ = board.makeCheckpoint()
+
+        board.undo()
+
+        #expect(board.cell(at: index).value == nil)
+    }
+
+    @Test("Undo after a save that changed nothing takes back the move before it")
+    @MainActor
+    func testUndoAfterEmptySave() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        let index = Puzzle.Index(row: 1, column: 2)
+        board.mark(positions: [index], as: 2)
+        board.saveState()
+
+        board.undo()
+
+        #expect(board.cell(at: index).value == nil)
+        #expect(board.canUndo == false)
+    }
+
+    @Test("Restoring a checkpoint undoes every move made since")
+    @MainActor
+    func testRestoreCheckpoint() throws {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        let first = Puzzle.Index(row: 1, column: 2)
+        board.mark(positions: [first], as: 2)
+        let checkpoint = board.makeCheckpoint()
+        board.mark(positions: [Puzzle.Index(row: 1, column: 1)], as: 7)
+        board.pencil(positions: [Puzzle.Index(row: 2, column: 0)], as: 1)
+        board.mark(positions: [Puzzle.Index(row: 2, column: 3)], as: 3)
+
+        try board.undo(to: checkpoint)
+
+        #expect(board.cells == checkpoint.cells)
+        #expect(board.cell(at: first).value == 2)
+        #expect(board.cell(at: Puzzle.Index(row: 1, column: 1)).value == nil)
+    }
+
+    @Test("A checkpoint undone past can't be restored")
+    @MainActor
+    func testCheckpointUndonePast() {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: nil)
+        board.mark(positions: [Puzzle.Index(row: 1, column: 2)], as: 2)
+        let checkpoint = board.makeCheckpoint()
+        board.undo()
+
+        #expect(throws: UndoError.self) { try board.undo(to: checkpoint) }
+    }
+
+    @Test("Recovering goes back to the last position that matched the solution")
+    @MainActor
+    func testRecoverToLastCorrectState() throws {
+        let board = Board(difficulty: .easy, givenCells: sampleGivenCells, solution: sampleSolution)
+        let right = Puzzle.Index(row: 0, column: 2)
+        let wrong = Puzzle.Index(row: 0, column: 3)
+        board.mark(positions: [right], as: 4)
+        board.mark(positions: [wrong], as: 2)
+        board.mark(positions: [Puzzle.Index(row: 1, column: 1)], as: 7)
+        #expect(board.isSolvable == false)
+
+        try board.recoverToLastCorrectState()
+
+        #expect(board.isSolvable)
+        #expect(board.cell(at: right).value == 4)
+        #expect(board.cell(at: wrong).value == nil)
+    }
 }
