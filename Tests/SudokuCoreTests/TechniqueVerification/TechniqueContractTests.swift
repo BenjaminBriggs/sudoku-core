@@ -166,7 +166,11 @@ struct GeneratorContractTests {
 
     @Test("Every puzzle the generator accepts is unique and solved by the hint finder", arguments: cases)
     func acceptedPuzzlesAreSolvable(_ level: PuzzleDifficulty.Level, _ symmetry: Symmetry) throws {
-        guard let steered = SudokuGenerator.createPuzzle(level: level, symmetry: symmetry, bestEffort: true) else { return }
+        // Seeded, so the generator gives the same puzzle every run and a nil is a real failure,
+        // not a silent pass.
+        var generator = SearchRandom(seed: 7)
+        let steered = try #require(
+            SudokuGenerator.createPuzzle(level: level, symmetry: symmetry, bestEffort: true, using: &generator))
         let grid = steered.puzzle.startingState
         #expect(Validator.solutionCount(of: grid).isUnique)
         let rating = try SudokuDifficultyCalculator.calculateDifficulty(for: grid)
