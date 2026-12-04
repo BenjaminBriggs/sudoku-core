@@ -56,15 +56,5 @@ public enum RatingTables {
     public enum TimeMapping {
         /// Log-linear model parameters for baseline minutes.
         public static let logModel: (a: Double, b: Double) = (2.0, 2.2)
-
-        /// Optional class-based ranges (minutes); can be used for UI hints.
-        public static let classRangesMinutes: [String: (min: Int, max: Int)] = [
-            "Basic": (2, 4),
-            "Easy": (4, 8),
-            "Moderate": (8, 15),
-            "Hard": (15, 25),
-            "Very Hard": (25, 40),
-            "Extreme": (40, 90),
-        ]
     }
 }

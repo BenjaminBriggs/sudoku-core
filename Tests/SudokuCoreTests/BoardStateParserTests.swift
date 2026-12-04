@@ -510,4 +510,39 @@ struct BoardStateParserTests {
         #expect(state.pencilMarks[0][0].isEmpty)
         #expect(state.pencilMarks[0][1] == [1, 2])
     }
+
+    @Test("Decode sudoku.coach progress format - a long game's history over 4 KB decompressed")
+    func testSudokuCoachProgressLongHistory() throws {
+        // One snapshot repeated as a long game's history: well over 4 KB once decompressed.
+        let givens = "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+        let snapshot = #"{"givenDigits":"\#(givens)","userCellCandidates":"\#(Array(repeating: "1022", count: 81).joined(separator: "-"))"}"#
+        let wrapper: [String: Any] = ["i": 29, "a": Array(repeating: snapshot, count: 30), "b": []]
+        let json = try JSONSerialization.data(withJSONObject: wrapper)
+        #expect(json.count > 4096)
+        let deflated = try (json as NSData).compressed(using: .zlib) as Data
+        let encoded = "32_" + base32Hex(Data([0x78, 0x9C]) + deflated)
+
+        let state = try BoardStateParser.parse(encoded)
+
+        #expect(state.grid == Solution.cells(from: givens))
+        #expect(state.pencilMarks[0][2] == [1, 2, 3, 4, 5, 6, 7, 8, 9])
+    }
+
+    /// RFC 4648 base32hex, lower case, without padding: how sudoku.coach writes its payloads.
+    private func base32Hex(_ data: Data) -> String {
+        let alphabet = Array("0123456789abcdefghijklmnopqrstuv")
+        var output = ""
+        var buffer = 0
+        var bits = 0
+        for byte in data {
+            buffer = (buffer << 8) | Int(byte)
+            bits += 8
+            while bits >= 5 {
+                bits -= 5
+                output.append(alphabet[(buffer >> bits) & 31])
+            }
+        }
+        if bits > 0 { output.append(alphabet[(buffer << (5 - bits)) & 31]) }
+        return output
+    }
 }

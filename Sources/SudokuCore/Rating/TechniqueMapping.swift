@@ -14,8 +14,4 @@ public enum TechniqueMapping {
         technique.seId ?? technique.id.rawValue
     }
 
-    /// Return a stable identifier for HoDoKu tables for a given technique.
-    public static func hodokuId(for technique: TechniqueInfo) -> String {
-        technique.hodokuId ?? technique.id.rawValue
-    }
 }

@@ -186,9 +186,10 @@ enum LookupTables {
     }
 
     /// `choices[count][k]`, or none when `k` is out of range: what `combinations(of:choose:)`
-    /// gives for a list of `count` items, as indices into it.
+    /// gives for a list of `count` items, as indices into it. `count` is at most 9.
     static func choices(of count: Int, choose k: Int) -> [[Int]] {
         guard k > 0, k <= count else { return [] }
+        precondition(count < choices.count, "choices are worked out for up to 9 items")
         return choices[count][k]
     }
 }

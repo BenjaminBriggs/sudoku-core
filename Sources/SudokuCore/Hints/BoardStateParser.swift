@@ -5,7 +5,6 @@
 //  Created by Benjamin Briggs on 24/02/2026.
 //
 
-import Compression
 import Foundation
 
 // MARK: - Format Detection
@@ -185,34 +184,20 @@ public enum BoardStateParser {
         )
     }
 
-    /// Decompress zlib-compressed data.
+    /// Decompress zlib-compressed data, however large it turns out: a long game's history
+    /// runs well past any fixed buffer.
     static func zlibDecompress(_ data: Data) throws -> Data {
-        // Strip 2-byte zlib header (e.g. 78 9C) — Apple's COMPRESSION_ZLIB expects raw deflate
+        // Strip 2-byte zlib header (e.g. 78 9C) — Apple's zlib expects raw deflate
         guard data.count > 2 else {
             throw BoardStateParseError.zlibDecompressionFailed
         }
-        let strippedData = data.dropFirst(2)
-
-        let bufferSize = 4096
-        var outputBuffer = [UInt8](repeating: 0, count: bufferSize)
-        let inputBytes = Array(strippedData)
-
-        let decompressedSize = inputBytes.withUnsafeBufferPointer { inputPointer in
-            outputBuffer.withUnsafeMutableBufferPointer { outputPointer in
-                compression_decode_buffer(
-                    outputPointer.baseAddress!, bufferSize,
-                    inputPointer.baseAddress!, inputBytes.count,
-                    nil,
-                    COMPRESSION_ZLIB
-                )
-            }
-        }
-
-        guard decompressedSize > 0 else {
+        let stripped = Data(data.dropFirst(2))
+        guard let decompressed = try? (stripped as NSData).decompressed(using: .zlib) as Data,
+              decompressed.isEmpty == false
+        else {
             throw BoardStateParseError.zlibDecompressionFailed
         }
-
-        return Data(outputBuffer.prefix(decompressedSize))
+        return decompressed
     }
 
     /// Base32hex decoder (RFC4648 Extended Hex Alphabet).

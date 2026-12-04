@@ -20,7 +20,6 @@ import Observation
 /// - Validation state tracking which rows, columns, houses, and numbers are complete
 /// - Undo/redo functionality with a complete history stack
 /// - Player statistics (incorrect moves, hints used, note updates)
-/// - Auto-pencil marking support
 ///
 /// ## Cell Access
 ///
@@ -111,9 +110,9 @@ public final class Board {
     /// Count of hints requested by the player during this game.
     public internal(set) var hintsUsed: Int = 0
 
-    /// Count of manual pencil mark updates made by the player.
+    /// Count of times every pencil mark was filled in at once, by ``updatePencilMarks()``.
     ///
-    /// Auto-generated pencil marks are not counted.
+    /// Notes the player writes one at a time aren't counted: scoring treats a fill as help.
     public internal(set) var noteUpdates: Int = 0
 
     // MARK: - Puzzle Status
@@ -144,20 +143,6 @@ public final class Board {
     /// Suppresses `saveState()` while a compound mutation (e.g. applying a hint)
     /// runs, so the whole change is captured as a single undo step.
     internal var isPerformingAtomicChange = false
-
-    // MARK: - Auto-Pencil Mode
-
-    /// When enabled, the board automatically maintains valid pencil marks for empty cells.
-    ///
-    /// Setting this to `true` triggers an immediate update of all pencil marks based on
-    /// current board state and valid candidates for each cell.
-    public var autoPencilMode: Bool = false {
-        didSet {
-            if autoPencilMode {
-                updatePencilMarks()
-            }
-        }
-    }
 
     // MARK: - Initialization
 

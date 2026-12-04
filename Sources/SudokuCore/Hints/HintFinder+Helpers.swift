@@ -5,30 +5,8 @@
 //  Created by Benjamin Briggs on 27/02/2025.
 //
 import Foundation
-import Algorithms
 
 extension HintFinder {
-    /// Returns the set of valid candidate digits for a cell based on Sudoku constraints.
-    ///
-    /// Uses the precomputed `validOptions` on the board state, which accounts for
-    /// all placed digits in the cell's row, column, and box.
-    ///
-    /// - Parameters:
-    ///   - position: The cell position to check.
-    ///   - state: The current board state snapshot.
-    /// - Returns: An empty set if the cell already has a value; otherwise the valid digits.
-    static func possibleValuesForCell(at position: Puzzle.Index, in state: BoardState) -> Set<Int> {
-        let row = position.row
-        let col = position.column
-
-
-        // If the cell already has a value, return empty set
-        if state.grid[row][col] != 0 {
-            return []
-        }
-
-        return state.validOptions[row][col]
-    }
 
     /// Returns the pencil-mark (candidate) digits the player has noted for a cell.
     ///
@@ -52,23 +30,15 @@ extension HintFinder {
         return state.pencilMarks[row][col]
     }
 
-    /// Get all constraining cells for a position using pre-computed lookup table.
-    ///
-    /// - Parameter position: The cell position to look up neighbours for.
-    /// - Returns: The set of all cells that share a row, column, or box with `position`.
-    static func getConstrainingCells(for position: Puzzle.Index) -> Set<Puzzle.Index> {
-        return LookupTables.cellNeighbours[position.row][position.column]
-    }
-
-    /// Returns all k-element combinations of the given array using Swift Algorithms.
+    /// Returns all k-element combinations of the given array, in lexicographic order of
+    /// position.
     ///
     /// - Parameters:
-    ///   - array: The source array to draw elements from.
+    ///   - array: The source array to draw elements from: a unit's cells or digits, at most 9.
     ///   - k: The number of elements in each combination.
     /// - Returns: An array of all k-element combinations, or an empty array if `k` is out of range.
     static func combinations<T>(of array: [T], choose k: Int) -> [[T]] {
-        guard k > 0 && k <= array.count else { return [] }
-        return Array(array.combinations(ofCount: k).map { Array($0) })
+        LookupTables.choices(of: array.count, choose: k).map { choice in choice.map { array[$0] } }
     }
 
     /// The unit kinds a strong link can be found in.

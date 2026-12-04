@@ -56,7 +56,4 @@ Tests use Swift Testing framework (`@Test` macro, `#expect` assertions). Test gr
 
 ### Dependencies
 
-- `swift-collections` — Extended collection types
-- `swift-numerics` — Numeric operations
-- `swift-algorithms` — Algorithm utilities
 - `package-benchmark` — Benchmarking (benchmark target only)
