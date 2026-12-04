@@ -183,14 +183,15 @@ struct SymmetryTests {
 
     // MARK: - .none is unchanged
 
-    /// Recorded from `SudokuGenerator.createPuzzle` before symmetry existed.
+    /// Recorded from `SudokuGenerator.createPuzzle`, last when a failed batch of removals
+    /// started being retried one cell at a time.
     @Test("`.none` output is unchanged for a fixed removal order")
     func noneMatchesGolden() async {
         let order: [Puzzle.Index] = (0..<81).map { i in
             let offset = (i * 37 + 11) % 81
             return Puzzle.Index(row: offset / 9, column: offset % 9)
         }
-        let golden = "500600010070000048100002500000700000020850001003000806900000284000019000005086000"
+        let golden = "504000010070005040100002060000701000020800001000020806060030204007019000005080000"
 
         let implicit = await SudokuGenerator.createPuzzle(
             from: solvedGrid, targetEmpty: 58, cellsOrder: order)
