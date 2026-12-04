@@ -316,8 +316,9 @@ struct HintValidationTests {
         )
         let next = state.applying(hint)
         #expect(next.grid[0][0] == 0)
-        // Clearing changes the grid, so the cell's options come back.
+        // Clearing changes the grid, so the cell's options come back, and so do its candidates.
         #expect(next.validOptions[0][0] == [1])
+        #expect(next.pencilMarks[0][0] == [1])
         // Pencilling in leaves candidates to the candidate rules.
         #expect(next.pencilMarks[4][4] == state.pencilMarks[4][4])
     }
