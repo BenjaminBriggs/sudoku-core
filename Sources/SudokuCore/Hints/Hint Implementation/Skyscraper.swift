@@ -91,76 +91,67 @@ extension HintFinder {
                     let crossLines1 = baseLineToCrossLines[baseLine1]
                     let crossLines2 = baseLineToCrossLines[baseLine2]
 
-                    let pairs1 = HintFinder.combinations(of: crossLines1, choose: 2)
-                    let pairs2 = HintFinder.combinations(of: crossLines2, choose: 2)
+                    // Each line holds the digit in exactly two places: a skyscraper when the
+                    // two lines share exactly one of them.
+                    let shared = crossLines1.filter(crossLines2.contains)
+                    guard shared.count == 1 else { continue }
+                    let commonCross = shared[0]
+                    let endCross1 = crossLines1[0] == commonCross ? crossLines1[1] : crossLines1[0]
+                    let endCross2 = crossLines2[0] == commonCross ? crossLines2[1] : crossLines2[0]
 
-                    for pair1 in pairs1 {
-                        let set1 = Set(pair1)
-                        for pair2 in pairs2 {
-                            let set2 = Set(pair2)
-                            let commonCrossLines = set1.intersection(set2)
-                            if commonCrossLines.count != 1 {
-                                continue
-                            }
+                    // The four cells forming the skyscraper: two share the common
+                    // cross line (the "base"), and the other two are the "roof" endpoints
+                    let skyscraperPositions = Set([
+                        makeIndex(baseLine1, commonCross),
+                        makeIndex(baseLine1, endCross1),
+                        makeIndex(baseLine2, commonCross),
+                        makeIndex(baseLine2, endCross2)
+                    ])
 
-                            guard let commonCross = commonCrossLines.first,
-                                  let endCross1 = pair1.first(where: { $0 != commonCross }),
-                                  let endCross2 = pair2.first(where: { $0 != commonCross })
-                            else { continue }
+                    var removals: [HintAction] = []
+                    var eliminationCells = Set<Puzzle.Index>()
 
-                            // The four cells forming the skyscraper: two share the common
-                            // cross line (the "base"), and the other two are the "roof" endpoints
-                            let skyscraperPositions = Set([
-                                makeIndex(baseLine1, commonCross),
-                                makeIndex(baseLine1, endCross1),
-                                makeIndex(baseLine2, commonCross),
-                                makeIndex(baseLine2, endCross2)
-                            ])
+                    let end1Pos = makeIndex(baseLine1, endCross1)
+                    let end2Pos = makeIndex(baseLine2, endCross2)
 
-                            var removals: [HintAction] = []
-                            var eliminationCells = Set<Puzzle.Index>()
-
-                            let end1Pos = makeIndex(baseLine1, endCross1)
-                            let end2Pos = makeIndex(baseLine2, endCross2)
-
-                            // Cells that can see both roof endpoints can have the digit eliminated
-                            let end1Neighbors = LookupTables.cellNeighbours[end1Pos.row][end1Pos.column]
-                            let end2Neighbors = LookupTables.cellNeighbours[end2Pos.row][end2Pos.column]
-                            let commonNeighbors = end1Neighbors.intersection(end2Neighbors)
-
-                            for position in commonNeighbors.inGridOrder {
-                                if skyscraperPositions.contains(position) {
-                                    continue
-                                }
-
-                                if grid[position.row][position.column] == 0,
-                                   pencilMarks[position.row][position.column].contains(digit) {
-                                    removals.append(HintAction(position: position, ruleOut: digit))
-                                    eliminationCells.insert(position)
-                                }
-                            }
-
-                            if removals.isEmpty == false {
-                                let roof = Set([end1Pos, end2Pos])
-                                return HintStep(
-                                    actions: removals,
-                                    technique: .skyscraper,
-                                    reasoning: HintReasoning(
-                                        actions: removals,
-                                        focusDigits: [digit],
-                                        units: [
-                                            SudokuUnit(orientation: baseOrientation, index: baseLine1),
-                                            SudokuUnit(orientation: baseOrientation, index: baseLine2)
-                                        ],
-                                        components: [
-                                            .base(skyscraperPositions.subtracting(roof), candidates: [digit]),
-                                            .wing(roof, candidates: [digit]),
-                                            .eliminated(eliminationCells, candidates: [digit])
-                                        ]
-                                    )
-                                )
-                            }
+                    // Cells that can see both roof endpoints can have the digit eliminated,
+                    // walked in ascending cell index, which is grid order
+                    var commonNeighbors = LookupTables.peerMasks[end1Pos.row * 9 + end1Pos.column]
+                        & LookupTables.peerMasks[end2Pos.row * 9 + end2Pos.column]
+                    while commonNeighbors != 0 {
+                        let cell = commonNeighbors.trailingZeroBitCount
+                        commonNeighbors &= commonNeighbors - 1
+                        let position = Puzzle.Index(row: cell / 9, column: cell % 9)
+                        if skyscraperPositions.contains(position) {
+                            continue
                         }
+
+                        if grid[position.row][position.column] == 0,
+                           pencilMarks[position.row][position.column].contains(digit) {
+                            removals.append(HintAction(position: position, ruleOut: digit))
+                            eliminationCells.insert(position)
+                        }
+                    }
+
+                    if removals.isEmpty == false {
+                        let roof = Set([end1Pos, end2Pos])
+                        return HintStep(
+                            actions: removals,
+                            technique: .skyscraper,
+                            reasoning: HintReasoning(
+                                actions: removals,
+                                focusDigits: [digit],
+                                units: [
+                                    SudokuUnit(orientation: baseOrientation, index: baseLine1),
+                                    SudokuUnit(orientation: baseOrientation, index: baseLine2)
+                                ],
+                                components: [
+                                    .base(skyscraperPositions.subtracting(roof), candidates: [digit]),
+                                    .wing(roof, candidates: [digit]),
+                                    .eliminated(eliminationCells, candidates: [digit])
+                                ]
+                            )
+                        )
                     }
                 }
             }

@@ -34,7 +34,16 @@ extension HintFinder {
     static func findUniqueRectangle(type: Int, in state: BoardState) -> HintStep? {
         guard state.assumesUniqueSolution else { return nil }
         let grid = state.grid
-        let pencilMarks = state.pencilMarks
+
+        // Each empty cell's candidates as a bitmask (bit d set for digit d), 0 for a filled
+        // cell, so the 1,296 rectangles are screened without building a set or an array each:
+        // every type scans them all, at every step.
+        var masks = [Int](repeating: 0, count: 81)
+        for row in 0..<9 {
+            for column in 0..<9 where grid[row][column] == 0 {
+                masks[row * 9 + column] = state.pencilMarks[row][column].reduce(0) { $0 | (1 << $1) }
+            }
+        }
 
         for r1 in 0..<8 {
             for r2 in (r1 + 1)..<9 {
@@ -42,17 +51,21 @@ extension HintFinder {
                     for c2 in (c1 + 1)..<9 {
                         // Exactly two boxes: the rows share a band or the columns share a stack, not both.
                         guard (r1 / 3 == r2 / 3) != (c1 / 3 == c2 / 3) else { continue }
+                        let topLeft = masks[r1 * 9 + c1], topRight = masks[r1 * 9 + c2]
+                        let bottomLeft = masks[r2 * 9 + c1], bottomRight = masks[r2 * 9 + c2]
+                        // A filled corner's mask is 0, so it leaves nothing in common.
+                        let common = topLeft & topRight & bottomLeft & bottomRight
+                        guard common.nonzeroBitCount >= 2 else { continue }
+                        let cornerMasks = [topLeft, topRight, bottomLeft, bottomRight]
                         let corners = [
                             Puzzle.Index(row: r1, column: c1), Puzzle.Index(row: r1, column: c2),
                             Puzzle.Index(row: r2, column: c1), Puzzle.Index(row: r2, column: c2)
                         ]
-                        guard corners.allSatisfy({ grid[$0.row][$0.column] == 0 }) else { continue }
-                        let common = corners.dropFirst().reduce(pencilMarks[r1][c1]) {
-                            $0.intersection(pencilMarks[$1.row][$1.column])
-                        }
-                        guard common.count >= 2 else { continue }
 
-                        for pair in combinations(of: common.sorted(), choose: 2) {
+                        for pair in combinations(of: digits(in: common), choose: 2) {
+                            let pairMask = (1 << pair[0]) | (1 << pair[1])
+                            let exactCount = cornerMasks.count { $0 == pairMask }
+                            guard couldBe(type: type, exactCorners: exactCount) else { continue }
                             if let hint = uniqueRectangle(type: type, corners: corners, pair: Set(pair), in: state) {
                                 return hint
                             }
@@ -63,6 +76,21 @@ extension HintFinder {
         }
 
         return nil
+    }
+
+    /// The digits of a candidate bitmask, ascending.
+    private static func digits(in mask: Int) -> [Int] {
+        (1...9).filter { mask & (1 << $0) != 0 }
+    }
+
+    /// Whether a rectangle with `exactCorners` corners holding just the pair can be of `type`:
+    /// Type 1 has three, Types 2 to 4 two, and Type 5 one or two (three or two extra corners).
+    private static func couldBe(type: Int, exactCorners: Int) -> Bool {
+        switch type {
+        case 1: exactCorners == 3
+        case 2, 3, 4: exactCorners == 2
+        default: exactCorners == 1 || exactCorners == 2
+        }
     }
 
     /// Checks one rectangle and candidate pair for the given type.
@@ -129,11 +157,15 @@ extension HintFinder {
         // Types 2 to 4 need the two exact corners on one side of the rectangle.
         let floorIsSide = exact.count == 2
             && (exact[0].row == exact[1].row || exact[0].column == exact[1].column)
-        // Units both extra corners belong to (their row or column, plus a box if they share one).
-        let sharedUnits: [SudokuUnit] = extra.count == 2 ? SudokuUnit.allUnits.filter { unit in
-            let positions = unit.positions
-            return positions.contains(extra[0]) && positions.contains(extra[1])
-        } : []
+        // Units both extra corners belong to (their row or column, plus a box if they share
+        // one). Only Types 3 and 4 use them.
+        func sharedUnits() -> [SudokuUnit] {
+            guard extra.count == 2 else { return [] }
+            return SudokuUnit.allUnits.filter { unit in
+                let positions = unit.positions
+                return positions.contains(extra[0]) && positions.contains(extra[1])
+            }
+        }
 
         switch type {
         case 1:
@@ -155,7 +187,7 @@ extension HintFinder {
         case 3:
             guard floorIsSide else { return nil }
             let virtualDigits = candidates(extra[0]).union(candidates(extra[1])).subtracting(pair)
-            for unit in sharedUnits {
+            for unit in sharedUnits() {
                 let others = unit.positions.filter {
                     extra.contains($0) == false && grid[$0.row][$0.column] == 0
                 }
@@ -183,7 +215,7 @@ extension HintFinder {
 
         case 4:
             guard floorIsSide else { return nil }
-            for unit in sharedUnits {
+            for unit in sharedUnits() {
                 for (locked, other) in [(pairDigits[0], pairDigits[1]), (pairDigits[1], pairDigits[0])] {
                     let homes = unit.positions.filter {
                         grid[$0.row][$0.column] == 0 && candidates($0).contains(locked)
